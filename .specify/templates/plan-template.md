@@ -31,7 +31,41 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+**RadarTech Constitution v1.0.0 Compliance**
+
+### I. People-First Development ✅ ⚠️ ❌
+- [ ] **Code clarity**: Design includes clear naming conventions and self-documenting patterns
+- [ ] **Knowledge sharing**: Documentation plan enables team understanding and maintenance
+- [ ] **Sustainable pace**: Technical debt is identified and mitigation planned
+- [ ] **Collaborative review**: Architecture supports team collaboration and learning
+
+### II. Cost-Conscious Engineering ✅ ⚠️ ❌
+- [ ] **Infrastructure efficiency**: MongoDB queries optimized, proper indexing planned
+- [ ] **Development velocity**: Reuses existing patterns/libraries where applicable
+- [ ] **Maintenance burden**: Error handling and logging reduce support overhead
+- [ ] **Scalability economics**: Designed for current needs + 3x growth (not over-engineered)
+
+### III. Innovation-Driven Features ✅ ⚠️ ❌
+- [ ] **Solves real problems**: Feature addresses validated team pain point
+- [ ] **Embraces modern patterns**: Uses current Node.js/Tailwind/MongoDB best practices
+- [ ] **Measures impact**: Success metrics defined before implementation
+- [ ] **Iterates on feedback**: MVP approach planned with feedback loops
+
+### IV. Clean Architecture (NON-NEGOTIABLE) ✅ ⚠️ ❌
+- [ ] **Layer independence**: Business logic independent of frameworks/DB/external services
+- [ ] **Dependency rule**: Dependencies point inward (controllers→services→entities)
+- [ ] **Testability by design**: Use cases testable without database/HTTP/external services
+- [ ] **Clear boundaries**: Controllers (HTTP) / Services (logic) / Repositories (data) separated
+
+### V. Test-Driven Development ✅ ⚠️ ❌
+- [ ] **TDD for business logic**: Test-first approach planned for use cases/domain logic
+- [ ] **Coverage targets**: Plan achieves 80% backend, 60% frontend coverage
+- [ ] **Integration tests**: API endpoints include integration test coverage
+- [ ] **Test pyramid**: Appropriate ratio of unit/integration/E2E tests planned
+
+**Violations requiring justification** (fill Complexity Tracking section if any ⚠️ or ❌):
+- None expected for standard features
+- Any violations MUST be documented with simpler alternatives considered
 
 ## Project Structure
 
