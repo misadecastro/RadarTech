@@ -2,7 +2,18 @@
   "permissions": {
     "allow": [
       "Bash(git fetch:*)",
-      "Bash(powershell:*)"
+      "Bash(powershell:*)",
+      "Bash(npm init:*)",
+      "Bash(npm install:*)",
+      "Bash(npx jest:*)",
+      "Bash(npx tailwindcss:*)",
+      "Bash(npx tailwindcss@latest:*)",
+      "Bash(node -e:*)",
+      "Bash(MONGODB_URI=mongodb://localhost:27017/radartech_test npx jest:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run test:unit:*)",
+      "Bash(npm run test:integration:*)",
+      "Bash(npm run test:coverage:*)"
     ]
   }
 }
