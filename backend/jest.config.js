@@ -2,6 +2,9 @@ module.exports = {
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.js'],
+  // Integration tests share a MongoDB database and must run sequentially
+  workerThreads: false,
+  maxWorkers: 1,
   collectCoverageFrom: [
     'src/**/*.js',
     '!src/infrastructure/web/server.js',

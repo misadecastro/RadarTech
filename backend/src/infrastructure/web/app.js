@@ -1,9 +1,16 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const { ValidationError, DuplicateCompetencyError, EvaluationNotFoundError } = require('../../domain/errors');
+const {
+  ValidationError,
+  DuplicateCompetencyError,
+  EvaluationNotFoundError,
+  ObjectiveNotFoundError,
+  KeyResultNotFoundError,
+  InitiativeNotFoundError,
+} = require('../../domain/errors');
 
-function createApp(evaluationRoutes) {
+function createApp({ evaluationRoutes, objectiveRoutes, keyResultRoutes, initiativeRoutes }) {
   const app = express();
 
   app.use(cors());
@@ -13,6 +20,9 @@ function createApp(evaluationRoutes) {
   app.use(express.static(frontendPath));
 
   app.use('/api/evaluations', evaluationRoutes);
+  if (objectiveRoutes) app.use('/api', objectiveRoutes);
+  if (keyResultRoutes) app.use('/api', keyResultRoutes);
+  if (initiativeRoutes) app.use('/api', initiativeRoutes);
 
   app.use((err, req, res, next) => {
     if (err instanceof ValidationError) {
@@ -31,6 +41,24 @@ function createApp(evaluationRoutes) {
     if (err instanceof EvaluationNotFoundError) {
       return res.status(404).json({
         error: 'EvaluationNotFoundError',
+        message: err.message,
+      });
+    }
+    if (err instanceof ObjectiveNotFoundError) {
+      return res.status(404).json({
+        error: 'ObjectiveNotFoundError',
+        message: err.message,
+      });
+    }
+    if (err instanceof KeyResultNotFoundError) {
+      return res.status(404).json({
+        error: 'KeyResultNotFoundError',
+        message: err.message,
+      });
+    }
+    if (err instanceof InitiativeNotFoundError) {
+      return res.status(404).json({
+        error: 'InitiativeNotFoundError',
         message: err.message,
       });
     }

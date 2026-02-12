@@ -9,8 +9,8 @@ let app;
 beforeAll(async () => {
   const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/radartech_test';
   await mongoose.connect(uri);
-  const routes = createEvaluationRoutes();
-  app = createApp(routes);
+  const evaluationRoutes = createEvaluationRoutes();
+  app = createApp({ evaluationRoutes });
 });
 
 afterAll(async () => {
