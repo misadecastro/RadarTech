@@ -41,6 +41,7 @@ function renderOkrTree(container, objectives, handlers) {
               <span class="text-xs text-gray-400 objective-toggle">&#9654;</span>
             </div>
             <h3 class="font-semibold text-gray-800">${escapeHtml(obj.title)}</h3>
+            ${obj.description ? `<p class="text-sm text-gray-500 mt-1" style="white-space: pre-line">${escapeHtml(obj.description)}</p>` : ''}
           </div>
           <div class="flex items-center gap-2 ml-4">
             <button class="btn-edit-obj p-1 text-gray-400 hover:text-indigo-600" title="Editar">

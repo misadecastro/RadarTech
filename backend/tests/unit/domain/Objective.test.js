@@ -53,6 +53,56 @@ describe('Objective Entity', () => {
   test('toJSON returns correct output', () => {
     const obj = new Objective({ title: 'Test', pillar: 'INNOVATION' });
     const json = obj.toJSON();
-    expect(json).toEqual({ title: 'Test', pillar: 'INNOVATION' });
+    expect(json).toEqual({ title: 'Test', pillar: 'INNOVATION', description: null });
+  });
+
+  // ==================== DESCRIPTION FIELD ====================
+  describe('description field', () => {
+    test('creates objective with description', () => {
+      const obj = new Objective({ title: 'Obj', pillar: 'COST_REDUCTION', description: 'Detalhes do objetivo.' });
+      expect(obj.description).toBe('Detalhes do objetivo.');
+    });
+
+    test('description is optional (no description works)', () => {
+      const obj = new Objective({ title: 'Obj', pillar: 'COST_REDUCTION' });
+      expect(obj.description).toBeUndefined();
+    });
+
+    test('description trims whitespace', () => {
+      const obj = new Objective({ title: 'Obj', pillar: 'COST_REDUCTION', description: '  Texto com espaços  ' });
+      expect(obj.description).toBe('Texto com espaços');
+    });
+
+    test('whitespace-only description treated as empty', () => {
+      const obj = new Objective({ title: 'Obj', pillar: 'COST_REDUCTION', description: '   ' });
+      expect(obj.description).toBeUndefined();
+    });
+
+    test('empty string description treated as empty', () => {
+      const obj = new Objective({ title: 'Obj', pillar: 'COST_REDUCTION', description: '' });
+      expect(obj.description).toBeUndefined();
+    });
+
+    test('accepts description with exactly 1000 characters', () => {
+      const desc = 'a'.repeat(1000);
+      const obj = new Objective({ title: 'Obj', pillar: 'COST_REDUCTION', description: desc });
+      expect(obj.description).toBe(desc);
+    });
+
+    test('throws ValidationError when description exceeds 1000 characters', () => {
+      const desc = 'a'.repeat(1001);
+      expect(() => new Objective({ title: 'Obj', pillar: 'COST_REDUCTION', description: desc })).toThrow(ValidationError);
+    });
+
+    test('toJSON includes description when set', () => {
+      const obj = new Objective({ title: 'Obj', pillar: 'INNOVATION', description: 'Test desc' });
+      expect(obj.toJSON()).toEqual({ title: 'Obj', pillar: 'INNOVATION', description: 'Test desc' });
+    });
+
+    test('toJSON returns null description when not set', () => {
+      const obj = new Objective({ title: 'Obj', pillar: 'INNOVATION' });
+      const json = obj.toJSON();
+      expect(json.description).toBeNull();
+    });
   });
 });

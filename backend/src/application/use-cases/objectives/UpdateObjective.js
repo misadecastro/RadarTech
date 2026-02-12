@@ -15,6 +15,7 @@ class UpdateObjective {
     const entity = new Objective({
       title: data.title !== undefined ? data.title : existing.title,
       pillar: data.pillar !== undefined ? data.pillar : existing.pillar,
+      description: data.description !== undefined ? data.description : existing.description,
     });
 
     return this.objectiveRepository.update(id, entity.toJSON());

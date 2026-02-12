@@ -19,7 +19,7 @@ describe('UpdateObjective Use Case', () => {
     mockObjectiveRepo.update.mockResolvedValue({ ...existing, title: 'New Title' });
 
     const result = await useCase.execute('obj1', { title: 'New Title' });
-    expect(mockObjectiveRepo.update).toHaveBeenCalledWith('obj1', { title: 'New Title', pillar: 'COST_REDUCTION' });
+    expect(mockObjectiveRepo.update).toHaveBeenCalledWith('obj1', { title: 'New Title', pillar: 'COST_REDUCTION', description: null });
     expect(result.title).toBe('New Title');
   });
 
@@ -29,7 +29,7 @@ describe('UpdateObjective Use Case', () => {
     mockObjectiveRepo.update.mockResolvedValue({ ...existing, pillar: 'INNOVATION' });
 
     const result = await useCase.execute('obj1', { pillar: 'INNOVATION' });
-    expect(mockObjectiveRepo.update).toHaveBeenCalledWith('obj1', { title: 'Obj', pillar: 'INNOVATION' });
+    expect(mockObjectiveRepo.update).toHaveBeenCalledWith('obj1', { title: 'Obj', pillar: 'INNOVATION', description: null });
     expect(result.pillar).toBe('INNOVATION');
   });
 

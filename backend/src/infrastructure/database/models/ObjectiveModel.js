@@ -16,6 +16,11 @@ const objectiveSchema = new mongoose.Schema(
         message: 'Pilar inválido. Valores aceitos: COST_REDUCTION, INNOVATION, PEOPLE_CARE.',
       },
     },
+    description: {
+      type: String,
+      maxlength: [1000, 'Descrição não pode exceder 1000 caracteres.'],
+      trim: true,
+    },
   },
   {
     timestamps: true,

@@ -25,6 +25,13 @@ function renderObjectiveForm(container, { existingData, onSubmit, onCancel }) {
           ${PILLAR_OPTIONS.map(p => `<option value="${p.value}" ${isEdit && existingData.pillar === p.value ? 'selected' : ''}>${p.label}</option>`).join('')}
         </select>
       </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Descrição (opcional)</label>
+        <textarea id="obj-description" maxlength="1000" rows="3"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          placeholder="Adicione contexto sobre o objetivo...">${isEdit ? (existingData.description || '').replace(/</g, '&lt;') : ''}</textarea>
+        <p class="text-xs text-gray-400 mt-1"><span id="obj-desc-count">${isEdit ? (existingData.description || '').length : 0}</span>/1000</p>
+      </div>
       <div class="flex gap-3 justify-end pt-2">
         <button type="button" id="btn-obj-cancel"
           class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
@@ -44,13 +51,23 @@ function renderObjectiveForm(container, { existingData, onSubmit, onCancel }) {
     titleCount.textContent = titleInput.value.length;
   });
 
+  const descInput = container.querySelector('#obj-description');
+  const descCount = container.querySelector('#obj-desc-count');
+  descInput.addEventListener('input', () => {
+    descCount.textContent = descInput.value.length;
+  });
+
   container.querySelector('#btn-obj-cancel').addEventListener('click', onCancel);
   container.querySelector('#objective-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const descValue = descInput.value.trim();
     const data = {
       title: titleInput.value.trim(),
       pillar: container.querySelector('#obj-pillar').value,
     };
+    if (descValue) {
+      data.description = descValue;
+    }
     if (!data.title || !data.pillar) return;
     try {
       await onSubmit(data);

@@ -3,13 +3,17 @@ const ObjectiveModel = require('./models/ObjectiveModel');
 
 function toPlainObject(doc) {
   if (!doc) return null;
-  return {
+  const obj = {
     id: doc._id.toString(),
     title: doc.title,
     pillar: doc.pillar,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
+  if (doc.description) {
+    obj.description = doc.description;
+  }
+  return obj;
 }
 
 class MongoObjectiveRepository extends ObjectiveRepository {

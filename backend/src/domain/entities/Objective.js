@@ -6,6 +6,8 @@ class Objective {
     this._validate(data);
     this._title = data.title.trim();
     this._pillar = data.pillar;
+    const trimmed = data.description && typeof data.description === 'string' ? data.description.trim() : undefined;
+    this._description = trimmed && trimmed.length > 0 ? trimmed : undefined;
   }
 
   _validate(data) {
@@ -21,6 +23,10 @@ class Objective {
       errors.push({ field: 'pillar', message: 'Pilar inválido. Valores aceitos: COST_REDUCTION, INNOVATION, PEOPLE_CARE.' });
     }
 
+    if (data.description !== undefined && data.description !== null && typeof data.description === 'string' && data.description.trim().length > 1000) {
+      errors.push({ field: 'description', message: 'Descrição não pode exceder 1000 caracteres.' });
+    }
+
     if (errors.length > 0) {
       throw new ValidationError('Dados inválidos no objetivo.', errors);
     }
@@ -28,11 +34,13 @@ class Objective {
 
   get title() { return this._title; }
   get pillar() { return this._pillar; }
+  get description() { return this._description; }
 
   toJSON() {
     return {
       title: this._title,
       pillar: this._pillar,
+      description: this._description || null,
     };
   }
 }

@@ -44,6 +44,35 @@ describe('POST /api/objectives', () => {
     expect(res.body.createdAt).toBeDefined();
   });
 
+  test('returns 201 with description in response', async () => {
+    const res = await request(app).post('/api/objectives').send({
+      title: 'Obj com descrição',
+      pillar: 'COST_REDUCTION',
+      description: 'Detalhes sobre o objetivo de redução de custos.',
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.description).toBe('Detalhes sobre o objetivo de redução de custos.');
+  });
+
+  test('returns 201 without description (backward compatible)', async () => {
+    const res = await request(app).post('/api/objectives').send({
+      title: 'Obj sem descrição',
+      pillar: 'INNOVATION',
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.title).toBe('Obj sem descrição');
+  });
+
+  test('returns 400 when description exceeds 1000 characters', async () => {
+    const res = await request(app).post('/api/objectives').send({
+      title: 'Obj',
+      pillar: 'COST_REDUCTION',
+      description: 'a'.repeat(1001),
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('ValidationError');
+  });
+
   test('returns 400 for missing title', async () => {
     const res = await request(app).post('/api/objectives').send({
       pillar: 'COST_REDUCTION',
@@ -133,6 +162,40 @@ describe('PUT /api/objectives/:id', () => {
     const res = await request(app).put(`/api/objectives/${objectiveId}`).send({ title: '' });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('ValidationError');
+  });
+
+  // ==================== US2: DESCRIPTION UPDATE ====================
+  test('updates description on existing objective', async () => {
+    const created = await request(app).post('/api/objectives').send({
+      title: 'With Desc', pillar: 'INNOVATION', description: 'Original desc',
+    });
+    const res = await request(app).put(`/api/objectives/${created.body.id}`).send({ description: 'Updated desc' });
+    expect(res.status).toBe(200);
+    expect(res.body.description).toBe('Updated desc');
+    expect(res.body.title).toBe('With Desc');
+  });
+
+  test('adds description to objective that had none', async () => {
+    const res = await request(app).put(`/api/objectives/${objectiveId}`).send({ description: 'New desc' });
+    expect(res.status).toBe(200);
+    expect(res.body.description).toBe('New desc');
+  });
+
+  test('removes description by sending empty string', async () => {
+    const created = await request(app).post('/api/objectives').send({
+      title: 'Has Desc', pillar: 'COST_REDUCTION', description: 'To remove',
+    });
+    const res = await request(app).put(`/api/objectives/${created.body.id}`).send({ description: '' });
+    expect(res.status).toBe(200);
+    expect(res.body.description).toBeUndefined();
+  });
+
+  test('keeps other fields when only updating description', async () => {
+    const res = await request(app).put(`/api/objectives/${objectiveId}`).send({ description: 'Just desc' });
+    expect(res.status).toBe(200);
+    expect(res.body.title).toBe('Original');
+    expect(res.body.pillar).toBe('COST_REDUCTION');
+    expect(res.body.description).toBe('Just desc');
   });
 });
 

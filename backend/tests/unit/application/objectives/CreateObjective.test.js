@@ -17,7 +17,7 @@ describe('CreateObjective Use Case', () => {
     expect(result.id).toBe('obj1');
     expect(result.title).toBe('Reduzir custos');
     expect(result.pillar).toBe('COST_REDUCTION');
-    expect(mockRepository.create).toHaveBeenCalledWith({ title: 'Reduzir custos', pillar: 'COST_REDUCTION' });
+    expect(mockRepository.create).toHaveBeenCalledWith({ title: 'Reduzir custos', pillar: 'COST_REDUCTION', description: null });
   });
 
   test('throws ValidationError for missing title', async () => {
@@ -30,6 +30,6 @@ describe('CreateObjective Use Case', () => {
 
   test('trims title before saving', async () => {
     await useCase.execute({ title: '  Título  ', pillar: 'INNOVATION' });
-    expect(mockRepository.create).toHaveBeenCalledWith({ title: 'Título', pillar: 'INNOVATION' });
+    expect(mockRepository.create).toHaveBeenCalledWith({ title: 'Título', pillar: 'INNOVATION', description: null });
   });
 });
