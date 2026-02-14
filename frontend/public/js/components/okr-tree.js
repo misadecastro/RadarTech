@@ -10,7 +10,7 @@ const STATUS_STYLES = {
   CANCELLED: { bg: 'bg-gray-100', text: 'text-gray-800', label: 'Cancelado' },
 };
 
-function renderOkrTree(container, objectives, handlers) {
+function renderOkrTree(container, objectives, handlers, expandState) {
   container.innerHTML = '';
 
   if (!objectives || objectives.length === 0) {
@@ -26,6 +26,7 @@ function renderOkrTree(container, objectives, handlers) {
   objectives.forEach(obj => {
     const pillar = PILLAR_COLORS[obj.pillar] || PILLAR_COLORS.COST_REDUCTION;
     const progress = obj.progress || 0;
+    const isExpanded = expandState && expandState.isObjectiveExpanded(obj.id);
     const card = document.createElement('div');
     card.className = 'bg-white rounded-xl shadow-sm border border-gray-200 mb-4 overflow-hidden';
     card.dataset.objectiveId = obj.id;
@@ -38,7 +39,7 @@ function renderOkrTree(container, objectives, handlers) {
               <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium ${pillar.bg} ${pillar.text}">
                 ${pillar.label}
               </span>
-              <span class="text-xs text-gray-400 objective-toggle">&#9654;</span>
+              <span class="text-xs text-gray-400 objective-toggle">${isExpanded ? '&#9660;' : '&#9654;'}</span>
             </div>
             <h3 class="font-semibold text-gray-800">${escapeHtml(obj.title)}</h3>
             ${obj.description ? `<p class="text-sm text-gray-500 mt-1" style="white-space: pre-line">${escapeHtml(obj.description)}</p>` : ''}
@@ -54,7 +55,7 @@ function renderOkrTree(container, objectives, handlers) {
         </div>
         <div class="mt-2" id="progress-obj-${obj.id}"></div>
       </div>
-      <div class="objective-body hidden border-t border-gray-100">
+      <div class="objective-body ${isExpanded ? '' : 'hidden'} border-t border-gray-100">
         <div class="p-4 pl-8 space-y-3" id="kr-list-${obj.id}">
           <p class="text-sm text-gray-400">Carregando resultados chave...</p>
         </div>
@@ -78,8 +79,15 @@ function renderOkrTree(container, objectives, handlers) {
       if (e.target.closest('.btn-edit-obj') || e.target.closest('.btn-delete-obj')) return;
       body.classList.toggle('hidden');
       toggle.innerHTML = body.classList.contains('hidden') ? '&#9654;' : '&#9660;';
+      if (expandState) {
+        if (body.classList.contains('hidden')) {
+          expandState.collapseObjective(obj.id);
+        } else {
+          expandState.expandObjective(obj.id);
+        }
+      }
       if (!body.classList.contains('hidden') && handlers.onExpandObjective) {
-        await handlers.onExpandObjective(obj.id, card.querySelector(`#kr-list-${obj.id}`));
+        await handlers.onExpandObjective(obj.id, card.querySelector(`#kr-list-${obj.id}`), expandState);
       }
     });
 
@@ -99,10 +107,15 @@ function renderOkrTree(container, objectives, handlers) {
     });
 
     container.appendChild(card);
+
+    // Auto-expand: lazy-load key results for restored expanded objectives
+    if (isExpanded && handlers.onExpandObjective) {
+      handlers.onExpandObjective(obj.id, card.querySelector(`#kr-list-${obj.id}`), expandState);
+    }
   });
 }
 
-function renderKeyResults(container, keyResults, handlers) {
+function renderKeyResults(container, keyResults, handlers, expandState) {
   container.innerHTML = '';
 
   if (!keyResults || keyResults.length === 0) {
@@ -112,6 +125,7 @@ function renderKeyResults(container, keyResults, handlers) {
 
   keyResults.forEach(kr => {
     const progress = kr.progress || 0;
+    const isExpanded = expandState && expandState.isKeyResultExpanded(kr.id);
     const krEl = document.createElement('div');
     krEl.className = 'bg-gray-50 rounded-lg p-3 border border-gray-200';
     krEl.dataset.keyResultId = kr.id;
@@ -121,7 +135,7 @@ function renderKeyResults(container, keyResults, handlers) {
         <div class="flex items-start justify-between">
           <div class="flex-1">
             <div class="flex items-center gap-2">
-              <span class="text-xs text-gray-400 kr-toggle">&#9654;</span>
+              <span class="text-xs text-gray-400 kr-toggle">${isExpanded ? '&#9660;' : '&#9654;'}</span>
               <span class="font-medium text-sm text-gray-700">${escapeHtml(kr.title)}</span>
             </div>
           </div>
@@ -136,10 +150,10 @@ function renderKeyResults(container, keyResults, handlers) {
         </div>
         <div class="mt-1 ml-5" id="progress-kr-${kr.id}"></div>
       </div>
-      <div class="kr-body hidden mt-2 ml-5 space-y-2" id="init-list-${kr.id}">
+      <div class="kr-body ${isExpanded ? '' : 'hidden'} mt-2 ml-5 space-y-2" id="init-list-${kr.id}">
         <p class="text-xs text-gray-400">Carregando iniciativas...</p>
       </div>
-      <div class="kr-add-init hidden mt-2 ml-5">
+      <div class="kr-add-init ${isExpanded ? '' : 'hidden'} mt-2 ml-5">
         <button class="btn-add-init text-xs text-indigo-600 hover:text-indigo-800 font-medium">
           + Adicionar Iniciativa
         </button>
@@ -160,6 +174,13 @@ function renderKeyResults(container, keyResults, handlers) {
       krBody.classList.toggle('hidden');
       krAddInit.classList.toggle('hidden');
       krToggle.innerHTML = krBody.classList.contains('hidden') ? '&#9654;' : '&#9660;';
+      if (expandState) {
+        if (krBody.classList.contains('hidden')) {
+          expandState.collapseKeyResult(kr.id);
+        } else {
+          expandState.expandKeyResult(kr.id);
+        }
+      }
       if (!krBody.classList.contains('hidden') && handlers.onExpandKeyResult) {
         await handlers.onExpandKeyResult(kr.id, krEl.querySelector(`#init-list-${kr.id}`));
       }
@@ -181,6 +202,11 @@ function renderKeyResults(container, keyResults, handlers) {
     });
 
     container.appendChild(krEl);
+
+    // Auto-expand: lazy-load initiatives for restored expanded key results
+    if (isExpanded && handlers.onExpandKeyResult) {
+      handlers.onExpandKeyResult(kr.id, krEl.querySelector(`#init-list-${kr.id}`));
+    }
   });
 }
 

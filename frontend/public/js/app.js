@@ -152,21 +152,22 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============ OKR Section ============
   const okrTreeContainer = document.getElementById('okr-tree');
   const btnNewObjective = document.getElementById('btn-new-objective');
+  const expandState = createExpandState();
 
   async function loadOkrTree() {
     try {
       const result = await listObjectives();
-      renderOkrTree(okrTreeContainer, result.data, okrHandlers);
+      renderOkrTree(okrTreeContainer, result.data, okrHandlers, expandState);
     } catch (err) {
       showToast('Erro ao carregar OKRs.', 'error');
     }
   }
 
   const okrHandlers = {
-    onExpandObjective: async (objectiveId, krListContainer) => {
+    onExpandObjective: async (objectiveId, krListContainer, expState) => {
       try {
         const obj = await getObjective(objectiveId);
-        renderKeyResults(krListContainer, obj.keyResults || [], okrHandlers);
+        renderKeyResults(krListContainer, obj.keyResults || [], okrHandlers, expState || expandState);
       } catch (err) {
         krListContainer.innerHTML = '<p class="text-sm text-red-500">Erro ao carregar resultados chave.</p>';
       }
@@ -198,6 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `Tem certeza que deseja excluir "${obj.title}"? Todos os resultados chave e iniciativas vinculados serão removidos.`,
         async () => {
           await deleteObjective(obj.id);
+          expandState.collapseObjective(obj.id);
           showToast('Objetivo excluído com sucesso!');
           loadOkrTree();
         }
@@ -234,6 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `Tem certeza que deseja excluir "${kr.title}"? Todas as iniciativas vinculadas serão removidas.`,
         async () => {
           await deleteKeyResult(kr.id);
+          expandState.collapseKeyResult(kr.id);
           showToast('Resultado Chave excluído com sucesso!');
           loadOkrTree();
         }
