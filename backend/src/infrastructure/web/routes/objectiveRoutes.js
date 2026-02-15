@@ -17,7 +17,7 @@ function createObjectiveRoutes() {
 
   const controller = new ObjectiveController({
     createObjective: new CreateObjective(objectiveRepository),
-    listObjectives: new ListObjectives(objectiveRepository),
+    listObjectives: new ListObjectives(objectiveRepository, keyResultRepository, initiativeRepository),
     getObjective: new GetObjective(objectiveRepository, keyResultRepository, initiativeRepository),
     updateObjective: new UpdateObjective(objectiveRepository),
     deleteObjective: new DeleteObjective(objectiveRepository, keyResultRepository, initiativeRepository),

@@ -1,4 +1,5 @@
 const { ObjectiveNotFoundError } = require('../../../domain/errors');
+const { calculateKeyResultProgress, calculateObjectiveProgress } = require('../../helpers/calculateProgress');
 
 class GetObjective {
   constructor(objectiveRepository, keyResultRepository, initiativeRepository) {
@@ -17,16 +18,12 @@ class GetObjective {
     const keyResultsWithProgress = await Promise.all(
       keyResults.map(async (kr) => {
         const initiatives = await this.initiativeRepository.findByKeyResultId(kr.id);
-        const progress = initiatives.length > 0
-          ? Math.round(initiatives.reduce((sum, i) => sum + i.progress, 0) / initiatives.length)
-          : 0;
+        const progress = calculateKeyResultProgress(initiatives);
         return { ...kr, initiatives, progress };
       })
     );
 
-    const objectiveProgress = keyResultsWithProgress.length > 0
-      ? Math.round(keyResultsWithProgress.reduce((sum, kr) => sum + kr.progress, 0) / keyResultsWithProgress.length)
-      : 0;
+    const objectiveProgress = calculateObjectiveProgress(keyResultsWithProgress);
 
     return {
       ...objective,

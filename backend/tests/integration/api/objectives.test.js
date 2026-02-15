@@ -108,6 +108,28 @@ describe('GET /api/objectives', () => {
     expect(res.body.data).toEqual([]);
     expect(res.body.total).toBe(0);
   });
+
+  // ==================== US2: PROGRESS IN LISTING ====================
+  test('returns computed progress for each objective', async () => {
+    const objRes = await request(app).post('/api/objectives').send({ title: 'Obj', pillar: 'COST_REDUCTION' });
+    const krRes = await request(app).post(`/api/objectives/${objRes.body.id}/key-results`).send({ title: 'KR 1' });
+    await request(app).post(`/api/key-results/${krRes.body.id}/initiatives`).send({ title: 'Init 1' });
+    const init2 = await request(app).post(`/api/key-results/${krRes.body.id}/initiatives`).send({ title: 'Init 2' });
+    await request(app).put(`/api/initiatives/${init2.body.id}`).send({ progress: 80 });
+
+    const res = await request(app).get('/api/objectives');
+    expect(res.status).toBe(200);
+    // KR: avg(0, 80) = 40, Obj: avg(40) = 40
+    expect(res.body.data[0].progress).toBe(40);
+  });
+
+  test('returns 0 progress for objective without key results', async () => {
+    await request(app).post('/api/objectives').send({ title: 'Empty Obj', pillar: 'INNOVATION' });
+
+    const res = await request(app).get('/api/objectives');
+    expect(res.status).toBe(200);
+    expect(res.body.data[0].progress).toBe(0);
+  });
 });
 
 // ==================== US5: GET DETAIL WITH PROGRESS ====================
