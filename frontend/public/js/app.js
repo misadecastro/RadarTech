@@ -47,8 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
   deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) hideDeleteModal(); });
 
   // ============ Tab Navigation ============
+  const tabDashboard = document.getElementById('tab-dashboard');
   const tabEvaluations = document.getElementById('tab-evaluations');
   const tabOkrs = document.getElementById('tab-okrs');
+  const sectionDashboard = document.getElementById('section-dashboard');
   const sectionEvaluations = document.getElementById('section-evaluations');
   const sectionOkrs = document.getElementById('section-okrs');
 
@@ -56,21 +58,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const inactiveTabClass = 'bg-indigo-600 text-indigo-200 hover:bg-indigo-500';
 
   function switchTab(tab) {
-    if (tab === 'evaluations') {
-      sectionEvaluations.classList.remove('hidden');
-      sectionOkrs.classList.add('hidden');
+    const tabs = [tabDashboard, tabEvaluations, tabOkrs];
+    const sections = [sectionDashboard, sectionEvaluations, sectionOkrs];
+
+    tabs.forEach(t => { t.className = `tab-btn px-4 py-2 rounded-t-lg font-semibold ${inactiveTabClass}`; });
+    sections.forEach(s => s.classList.add('hidden'));
+
+    if (tab === 'dashboard') {
+      tabDashboard.className = `tab-btn px-4 py-2 rounded-t-lg font-semibold ${activeTabClass}`;
+      sectionDashboard.classList.remove('hidden');
+      loadDashboard();
+    } else if (tab === 'evaluations') {
       tabEvaluations.className = `tab-btn px-4 py-2 rounded-t-lg font-semibold ${activeTabClass}`;
-      tabOkrs.className = `tab-btn px-4 py-2 rounded-t-lg font-semibold ${inactiveTabClass}`;
+      sectionEvaluations.classList.remove('hidden');
       loadEvaluations();
     } else {
-      sectionEvaluations.classList.add('hidden');
-      sectionOkrs.classList.remove('hidden');
       tabOkrs.className = `tab-btn px-4 py-2 rounded-t-lg font-semibold ${activeTabClass}`;
-      tabEvaluations.className = `tab-btn px-4 py-2 rounded-t-lg font-semibold ${inactiveTabClass}`;
+      sectionOkrs.classList.remove('hidden');
       loadOkrTree();
     }
   }
 
+  tabDashboard.addEventListener('click', () => switchTab('dashboard'));
   tabEvaluations.addEventListener('click', () => switchTab('evaluations'));
   tabOkrs.addEventListener('click', () => switchTab('okrs'));
 
@@ -302,5 +311,5 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ============ Initialize ============
-  loadEvaluations();
+  switchTab('dashboard');
 });

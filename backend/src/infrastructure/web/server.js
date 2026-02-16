@@ -5,6 +5,7 @@ const createEvaluationRoutes = require('./routes/evaluationRoutes');
 const createObjectiveRoutes = require('./routes/objectiveRoutes');
 const createKeyResultRoutes = require('./routes/keyResultRoutes');
 const createInitiativeRoutes = require('./routes/initiativeRoutes');
+const createDashboardRoutes = require('./routes/dashboardRoutes');
 
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/radartech';
@@ -16,7 +17,8 @@ async function start() {
   const objectiveRoutes = createObjectiveRoutes();
   const keyResultRoutes = createKeyResultRoutes();
   const initiativeRoutes = createInitiativeRoutes();
-  const app = createApp({ evaluationRoutes, objectiveRoutes, keyResultRoutes, initiativeRoutes });
+  const dashboardRoutes = createDashboardRoutes();
+  const app = createApp({ evaluationRoutes, objectiveRoutes, keyResultRoutes, initiativeRoutes, dashboardRoutes });
 
   app.listen(PORT, () => {
     console.log(`RadarTech server running on http://localhost:${PORT}`);

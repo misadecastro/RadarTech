@@ -14,7 +14,8 @@
       "Bash(npm run test:unit:*)",
       "Bash(npm run test:integration:*)",
       "Bash(npm run test:coverage:*)",
-      "Bash(npx tailwindcss@3:*)"
+      "Bash(npx tailwindcss@3:*)",
+      "WebFetch(domain:bundlephobia.com)"
     ]
   }
 }

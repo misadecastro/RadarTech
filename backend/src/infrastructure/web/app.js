@@ -10,7 +10,7 @@ const {
   InitiativeNotFoundError,
 } = require('../../domain/errors');
 
-function createApp({ evaluationRoutes, objectiveRoutes, keyResultRoutes, initiativeRoutes }) {
+function createApp({ evaluationRoutes, objectiveRoutes, keyResultRoutes, initiativeRoutes, dashboardRoutes }) {
   const app = express();
 
   app.use(cors());
@@ -23,6 +23,7 @@ function createApp({ evaluationRoutes, objectiveRoutes, keyResultRoutes, initiat
   if (objectiveRoutes) app.use('/api', objectiveRoutes);
   if (keyResultRoutes) app.use('/api', keyResultRoutes);
   if (initiativeRoutes) app.use('/api', initiativeRoutes);
+  if (dashboardRoutes) app.use('/api', dashboardRoutes);
 
   app.use((err, req, res, next) => {
     if (err instanceof ValidationError) {
